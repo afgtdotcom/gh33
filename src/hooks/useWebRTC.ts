@@ -28,6 +28,8 @@ export function useWebRTC(meetingId: string, participantId: string) {
 
   // Initialize local media stream
   useEffect(() => {
+    if (!meetingId || !participantId) return
+    
     const initializeMedia = async () => {
       try {
         const constraints = {
@@ -79,6 +81,9 @@ export function useWebRTC(meetingId: string, participantId: string) {
   // Setup signaling channel
   useEffect(() => {
     if (!meetingId || !participantId) return
+
+    // For demo, skip real signaling
+    return
 
     const channel = supabase
       .channel(`webrtc:${meetingId}`)

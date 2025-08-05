@@ -21,7 +21,7 @@ export const HomePage: React.FC = () => {
       navigate(`/meet/${meeting.meeting_code}`)
     } catch (error: any) {
       console.error('Error creating meeting:', error)
-      setError('Failed to create meeting. Please try again.')
+      setError(error.message || 'Failed to create meeting. Please try again.')
     } finally {
       setIsCreating(false)
     }
@@ -30,17 +30,6 @@ export const HomePage: React.FC = () => {
   const handleJoinMeeting = async () => {
     if (!meetingCode.trim()) {
       setError('Please enter a meeting code')
-      return
-    }
-    
-    // Validate meeting code format
-    if (meetingCode.trim().length !== 10) {
-      setError('Meeting code must be 10 characters long')
-      return
-    }
-    
-    if (!/^[a-z0-9]+$/i.test(meetingCode.trim())) {
-      setError('Meeting code can only contain letters and numbers')
       return
     }
     

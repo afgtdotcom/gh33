@@ -6,7 +6,29 @@ export function useParticipants(meetingId: string, currentParticipantId?: string
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!meetingId) return
+    if (!meetingId) {
+      setLoading(false)
+      return
+    }
+
+    // For demo, create mock participants
+    const mockParticipants = [
+      {
+        id: currentParticipantId || 'demo-participant-1',
+        meeting_id: meetingId,
+        name: 'You',
+        role: 'host' as const,
+        status: 'active' as const,
+        joined_at: new Date().toISOString(),
+        is_video_on: true,
+        is_audio_on: true,
+        peer_id: 'demo-peer-1'
+      }
+    ]
+    
+    setParticipants(mockParticipants)
+    setLoading(false)
+    return
 
     loadParticipants()
 

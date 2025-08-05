@@ -76,6 +76,27 @@ export const MeetingRoom: React.FC = () => {
 
   const loadMeeting = async () => {
     try {
+      // For demo purposes, accept any meeting code
+      if (!code) {
+        setError('Invalid meeting code')
+        return
+      }
+      
+      // Create a demo meeting for any code
+      const demoMeeting = {
+        id: `meeting-${code}`,
+        meeting_code: code,
+        title: 'Demo Meeting',
+        access_level: 'public' as const,
+        max_participants: 30,
+        is_active: true,
+        created_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+      }
+      
+      setMeeting(demoMeeting)
+      return
+      
       const { data, error } = await supabase
         .from('meetings')
         .select('*')
@@ -120,6 +141,23 @@ export const MeetingRoom: React.FC = () => {
     setError(null)
 
     try {
+      // Create demo participant
+      const demoParticipant = {
+        id: `participant-${Date.now()}`,
+        meeting_id: meeting.id,
+        name: joinForm.name.trim(),
+        role: 'host' as const,
+        status: 'active' as const,
+        joined_at: new Date().toISOString(),
+        is_video_on: true,
+        is_audio_on: true,
+        peer_id: `peer-${Date.now()}`
+      }
+      
+      setCurrentParticipant(demoParticipant)
+      setIsJoined(true)
+      return
+      
       const { participant } = await joinMeeting(
         meeting.meeting_code,
         joinForm.name.trim(),

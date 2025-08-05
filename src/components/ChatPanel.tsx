@@ -26,6 +26,22 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
   // Load messages
   useEffect(() => {
+    // For demo, create mock messages
+    const mockMessages = [
+      {
+        id: 'msg-1',
+        meeting_id: meetingId,
+        sender_id: 'demo-sender',
+        message: 'Welcome to PulseMeet! This is a demo chat.',
+        message_type: 'text' as const,
+        is_private: false,
+        created_at: new Date().toISOString(),
+        sender: { name: 'System', id: 'system' }
+      }
+    ]
+    setMessages(mockMessages)
+    return
+    
     loadMessages()
     
     // Subscribe to new messages

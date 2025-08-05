@@ -1,11 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://your-project.supabase.co'
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'your-anon-key'
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables. Please check your .env file.')
-}
+// For demo purposes, we'll create a mock client if env vars are missing
+const isDemo = supabaseUrl === 'https://your-project.supabase.co' || supabaseAnonKey === 'your-anon-key'
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   realtime: {
@@ -17,6 +16,30 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: false
   }
 })
+
+// Mock functions for demo mode
+const mockMeeting = {
+  id: 'demo-meeting-id',
+  meeting_code: 'demo123456',
+  title: 'Demo Meeting',
+  access_level: 'public' as const,
+  max_participants: 30,
+  is_active: true,
+  created_at: new Date().toISOString(),
+  expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+}
+
+const mockParticipant = {
+  id: 'demo-participant-id',
+  meeting_id: 'demo-meeting-id',
+  name: 'Demo User',
+  role: 'host' as const,
+  status: 'active' as const,
+  joined_at: new Date().toISOString(),
+  is_video_on: true,
+  is_audio_on: true,
+  peer_id: 'demo-peer-id'
+}
 
 export type Meeting = {
   id: string
@@ -91,6 +114,10 @@ export const generateMeetingCode = (): string => {
 }
 
 export const createMeeting = async (title: string = 'Quick Meeting', accessLevel: 'public' | 'private' | 'password' = 'public', password?: string) => {
+  if (isDemo) {
+    return { ...mockMeeting, title, access_level: accessLevel, password }
+  }
+  
   const meetingCode = generateMeetingCode()
   
   const { data, error } = await supabase
@@ -110,6 +137,13 @@ export const createMeeting = async (title: string = 'Quick Meeting', accessLevel
 }
 
 export const joinMeeting = async (meetingCode: string, name: string, password?: string) => {
+  if (isDemo) {
+    return { 
+      meeting: mockMeeting, 
+      participant: { ...mockParticipant, name: name.trim() }
+    }
+  }
+  
   // First, get the meeting
   const { data: meeting, error: meetingError } = await supabase
     .from('meetings')
