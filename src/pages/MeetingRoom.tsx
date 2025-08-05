@@ -106,6 +106,16 @@ export const MeetingRoom: React.FC = () => {
   const handleJoinMeeting = async () => {
     if (!meeting || !joinForm.name.trim()) return
 
+    // Validate name length
+    if (joinForm.name.trim().length < 2) {
+      setError('Name must be at least 2 characters long')
+      return
+    }
+
+    if (joinForm.name.trim().length > 50) {
+      setError('Name must be less than 50 characters')
+      return
+    }
     setIsJoining(true)
     setError(null)
 
@@ -127,6 +137,10 @@ export const MeetingRoom: React.FC = () => {
           participant_id: participant.id,
           action_type: 'join',
           details: { name: participant.name }
+        })
+        .catch(error => {
+          console.warn('Failed to log join event:', error)
+          // Don't fail the join process for logging errors
         })
 
     } catch (error: any) {

@@ -11,7 +11,7 @@ export interface PeerConnection {
 const ICE_SERVERS = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
-  { urls: 'stun:stun2.l.google.com:19302' },
+  { urls: 'stun:stun2.l.google.com:19302' }
 ]
 
 export function useWebRTC(meetingId: string, participantId: string) {
@@ -106,6 +106,9 @@ export function useWebRTC(meetingId: string, participantId: string) {
   const handleSignal = async (payload: any) => {
     const signal: WebRTCSignal = payload.new
     
+    // Ignore processed signals
+    if (signal.processed) return
+    
     try {
       const peerConnection = peersRef.current.get(signal.from_participant_id)
       
@@ -129,6 +132,13 @@ export function useWebRTC(meetingId: string, participantId: string) {
 
     } catch (error) {
       console.error('Error handling signal:', error)
+      
+      // Mark signal as processed even on error to prevent retry loops
+      await supabase
+        .from('webrtc_signals')
+        .update({ processed: true })
+        .eq('id', signal.id)
+        .catch(() => {}) // Ignore errors when marking as processed
     }
   }
 

@@ -117,6 +117,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
     const file = event.target.files?.[0]
     if (!file) return
 
+    // Check file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      alert('File size must be less than 10MB')
+      return
+    }
     setIsUploading(true)
 
     try {
@@ -136,6 +141,9 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
         .from('meeting-files')
         .getPublicUrl(filePath)
 
+      if (!urlData.publicUrl) {
+        throw new Error('Failed to get file URL')
+      }
       // Save file info to database
       const { error: dbError } = await supabase
         .from('shared_files')
@@ -162,6 +170,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
 
     } catch (error) {
       console.error('Error uploading file:', error)
+      alert('Failed to upload file. Please try again.')
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) {

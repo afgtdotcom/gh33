@@ -50,7 +50,7 @@ export function throttle<T extends (...args: any[]) => any>(
 }
 
 export function isValidMeetingCode(code: string): boolean {
-  return /^[a-z0-9]{10}$/.test(code)
+  return /^[a-z0-9]{10}$/.test(code.toLowerCase())
 }
 
 export function formatDuration(seconds: number): string {
@@ -79,7 +79,9 @@ export function supportsWebRTC(): boolean {
   return !!(
     navigator.mediaDevices &&
     navigator.mediaDevices.getUserMedia &&
-    window.RTCPeerConnection
+    window.RTCPeerConnection &&
+    window.RTCSessionDescription &&
+    window.RTCIceCandidate
   )
 }
 

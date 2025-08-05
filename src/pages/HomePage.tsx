@@ -33,12 +33,23 @@ export const HomePage: React.FC = () => {
       return
     }
     
+    // Validate meeting code format
+    if (meetingCode.trim().length !== 10) {
+      setError('Meeting code must be 10 characters long')
+      return
+    }
+    
+    if (!/^[a-z0-9]+$/i.test(meetingCode.trim())) {
+      setError('Meeting code can only contain letters and numbers')
+      return
+    }
+    
     setIsJoining(true)
     setError(null)
     
     try {
       // Just navigate to the meeting room - validation will happen there
-      navigate(`/meet/${meetingCode.trim()}`)
+      navigate(`/meet/${meetingCode.trim().toLowerCase()}`)
     } catch (error: any) {
       console.error('Error joining meeting:', error)
       setError('Failed to join meeting. Please check the code and try again.')

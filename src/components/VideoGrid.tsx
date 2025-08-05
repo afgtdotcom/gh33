@@ -28,7 +28,7 @@ export const VideoGrid: React.FC<VideoGridProps> = ({
     if (count <= 4) return { cols: 'grid-cols-2', rows: 'grid-rows-2' }
     if (count <= 6) return { cols: 'grid-cols-3', rows: 'grid-rows-2' }
     if (count <= 9) return { cols: 'grid-cols-3', rows: 'grid-rows-3' }
-    return { cols: 'grid-cols-4', rows: 'grid-rows-3' }
+    return { cols: 'grid-cols-4', rows: 'grid-rows-4' }
   }
 
   const allParticipants = [localParticipant, ...participants]
@@ -133,6 +133,8 @@ const RemoteVideo: React.FC<{
   React.useEffect(() => {
     if (videoRef.current && peerConnection?.stream) {
       videoRef.current.srcObject = peerConnection.stream
+    } else if (videoRef.current && !peerConnection?.stream) {
+      videoRef.current.srcObject = null
     }
   }, [peerConnection?.stream])
 
